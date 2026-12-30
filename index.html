@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 John Beimfohr. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC is in better shape: spend per guest carried the year</title>
+<style>
+  :root { --ink:#1b1a17; --muted:#5e584e; --line:#e3dcd0; --paper:#f6f3ee; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#ddd6cb; color:var(--ink); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .slide { width:1500px; height:1000px; margin:0 auto; background:var(--paper); padding:28px 36px 20px; display:flex; flex-direction:column; }
+  .kicker { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#7c2d12; font-weight:700; }
+  h1 { font-size:30px; line-height:1.15; margin:6px 0 8px; }
+  .sub { margin:0 0 12px; color:var(--muted); font-size:14px; }
+  .charts { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px 8px; }
+  h2 { margin:0 0 4px; font-size:16px; }
+  .meta { color:var(--muted); font-size:12px; margin-bottom:6px; }
+  svg { width:100%; height:230px; }
+  .bottom { display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; margin-top:12px; }
+  ul { margin:0; padding-left:18px; font-size:14px; line-height:1.4; }
+  li { margin-bottom:6px; }
+  .q { background:#fff7ed; border:1px solid #f0d2b0; border-radius:12px; padding:12px 14px; font-size:15px; line-height:1.4; }
+  footer { margin-top:auto; font-size:12px; color:var(--muted); line-height:1.35; padding-top:8px; }
+  @media (max-width:900px){ .slide{width:100%;height:auto;} .charts,.bottom{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<article class="slide">
+  <div class="kicker">Consulting prep · AMC Theatres and Cinemark · full year 2025 vs 2024</div>
+  <h1>AMC is in better shape. Both chains lost guests, but AMC’s higher spend per guest more than covered the drop.</h1>
+  <p class="sub">Revenue here is admissions plus food and beverage (Cinemark: concessions). Volume uses last year’s spend. Spend uses this year’s guests. Dollars in millions.</p>
+  <div class="charts">
+    <div class="card">
+      <h2>AMC worldwide</h2>
+      <div class="meta">Attendance 224.2M → 219.4M · spend per guest $18.67 → $19.71 · admissions + F&amp;B $4,185.4M → $4,324.1M</div>
+      <svg id="amc" viewBox="0 0 680 250"></svg>
+    </div>
+    <div class="card">
+      <h2>Cinemark worldwide</h2>
+      <div class="meta">Attendance 201.1M → 193.0M · spend per guest $13.53 → $14.36 · admissions + concessions $2,720.3M → $2,771.9M</div>
+      <svg id="cnk" viewBox="0 0 680 250"></svg>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="card">
+      <ul>
+        <li>AMC: fewer guests took about $89 million off revenue. Higher spend per guest added about $228 million. Admissions plus food and beverage rose $138.7 million. The two effects sum to $139.6 million, within 1% of that printed change.</li>
+        <li>Cinemark: fewer guests took about $110 million off. Higher spend added about $160 million. The two effects sum to $50.6 million, within 2% of the $51.6 million printed change.</li>
+        <li>AMC’s CEO said 2025 set per-patron records for admissions, food and beverage, and total revenue. Cinemark’s worldwide ticket price is pulled down by cheaper Latin American tickets ($3.83 in 2025 vs $10.52 in the U.S.).</li>
+      </ul>
+    </div>
+    <div class="q"><strong>Question for leadership.</strong> Cinemark grew revenue, but attendance fell 4.0% against AMC’s 2.1%. Can Cinemark win guests back without giving up the ticket and concession gains? AMC still depends on the film slate: its CEO said recovery needs more movies from studio partners.</div>
+  </div>
+  <footer>
+    Sources: AMC Q4 and full-year 2025 earnings release, Feb 23, 2026 (attendance, average ticket, food and beverage per patron, admissions and food and beverage revenue). Cinemark Q4 and full-year 2025 earnings release, Feb 18, 2026 (attendance, average ticket, concession revenue per patron, admissions and concession revenue). Spend per guest is ticket plus food or concessions, added from printed averages. Outside context: Box Office Mojo’s 2025 domestic chart was led by A Minecraft Movie and Lilo &amp; Stitch. Limits: worldwide averages mix markets; other theatre revenue is left out of the bridge; rounded attendance can leave Cinemark’s bridge about $1 million short.
+  </footer>
+</article>
+<script>
+function bridge(id, start, vol, spend, end) {
+  const svg = document.getElementById(id);
+  const items = [
+    {label:"2024 revenue", value:start, fill:"#334155"},
+    {label:"Fewer guests", value:vol, fill:"#b4532a"},
+    {label:"Higher spend", value:spend, fill:"#0f6e56"},
+    {label:"2025 revenue", value:end, fill:"#334155"}
+  ];
+  const max = Math.max(...items.map(i => Math.abs(i.value))) * 1.15;
+  let html = "";
+  items.forEach((it,i) => {
+    const y = 18 + i*56;
+    const w = Math.abs(it.value)/max*430;
+    html += `<text x="8" y="${y+18}" font-size="13" font-family="sans-serif" fill="#1b1a17">${it.label}</text>`;
+    html += `<rect x="150" y="${y}" width="${Math.max(w,2)}" height="28" fill="${it.fill}" rx="4"/>`;
+    const shown = it.value < 0 ? `−$${Math.abs(it.value).toFixed(0)}M` : `$${it.value.toFixed(0)}M`;
+    html += `<text x="${158+w}" y="${y+19}" font-size="13" font-family="sans-serif" fill="#1b1a17">${shown}</text>`;
+  });
+  svg.innerHTML = html;
+}
+bridge("amc", 4185.4, -88.6, 228.2, 4324.1);
+bridge("cnk", 2720.3, -109.6, 160.2, 2771.9);
+</script>
+</body>
+</html>
